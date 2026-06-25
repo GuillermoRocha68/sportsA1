@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Sports Pre-A1</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        brandBlue: '#3b82f6',
+                        brandPink: '#ec4899',
+                        brandOrange: '#f97316',
+                        brandGreen: '#10b981',
+                        brandDark: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        .activity-section { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .activity-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Memorama Cards */
+        .memorama-card { perspective: 1000px; cursor: pointer; }
+        .memorama-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .memorama-card.flipped .memorama-inner { transform: rotateY(180deg); }
+        .memorama-front, .memorama-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; }
+        .memorama-front { background: linear-gradient(135deg, #f97316, #ec4899); color: white; font-weight: bold; font-size: 2rem; }
+        .memorama-back { background: white; color: #1e293b; transform: rotateY(180deg); border: 2px solid #ec4899; padding: 0.5rem; word-break: break-word; font-weight: 600;}
+        .dark .memorama-back { background: #334155; color: white; }
+
+        /* Puzzle Grid */
+        .puzzle-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; width: 100%; max-width: 400px; aspect-ratio: 1; margin: auto; }
+        .puzzle-piece { width: 100%; height: 100%; background-size: 400% 400%; cursor: pointer; border: 1px solid rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .puzzle-piece.selected { transform: scale(0.9); border: 3px solid #3b82f6; z-index: 10; }
+
+        /* Word Search */
+        .ws-grid { display: grid; gap: 2px; background-color: #cbd5e1; padding: 2px; border-radius: 0.5rem; user-select: none; touch-action: none; }
+        .ws-cell { background-color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; aspect-ratio: 1; font-size: 1.2rem; transition: all 0.2s;}
+        .dark .ws-grid { background-color: #475569; }
+        .dark .ws-cell { background-color: #1e293b; color: #f1f5f9; }
+        .ws-cell.highlight-1 { background-color: #fca5a5 !important; color: #7f1d1d !important; }
+        .ws-cell.highlight-2 { background-color: #fcd34d !important; color: #78350f !important; }
+        .ws-cell.highlight-3 { background-color: #86efac !important; color: #14532d !important; }
+        .ws-cell.highlight-4 { background-color: #93c5fd !important; color: #1e3a8a !important; }
+        .ws-cell.highlight-5 { background-color: #c4b5fd !important; color: #4c1d95 !important; }
+        .ws-cell.selected { background-color: #cbd5e1 !important; transform: scale(0.9); }
+
+        .crossed-out { text-decoration: line-through; opacity: 0.5; }
+        
+        /* Fallback SVG for local images */
+        .img-fallback { background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; color: #64748b; font-weight: bold; text-align: center; padding: 1rem; border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="bg-blue-50 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-brandPink to-brandOrange">
+                Mr. Rocha’s English Class
+            </h1>
+            <div class="flex items-center gap-3">
+                <button id="darkModeToggle" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition" onclick="toggleDarkMode()" title="Fabulous Dark Mode">
+                    🌙
+                </button>
+                <button onclick="goToResults()" class="bg-gradient-to-r from-brandPink to-brandOrange text-white px-4 py-2 rounded-full font-bold shadow-lg hover:opacity-90 transition transform hover:scale-105">
+                    Spectacular Submit
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 dark:bg-gray-700 h-2">
+            <div id="progressBar" class="bg-gradient-to-r from-brandGreen to-brandBlue h-2 w-0 transition-all duration-500"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-8">
+        
+        <!-- INTRO SECTION (ID 0) -->
+        <section id="section-0" class="activity-section active bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandBlue text-center">
+            <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Welcome to <span class="text-brandBlue">Sports Pre-A1</span>!</h2>
+            <p class="text-gray-600 dark:text-gray-300 mb-8 text-lg">Let's learn some awesome sports vocabulary. Please enter your details below to start this fantastic journey!</p>
+            
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center max-w-2xl mx-auto mb-10">
+                <div class="w-full">
+                    <label class="block text-left font-bold mb-2 text-brandPink">Your Magnificent Name:</label>
+                    <input type="text" id="userName" class="w-full p-4 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:border-brandPink outline-none dark:bg-gray-700" placeholder="Type your name...">
+                </div>
+                <div class="w-full">
+                    <label class="block text-left font-bold mb-2 text-brandOrange">Today's Brilliant Date:</label>
+                    <!-- Native Dropdown Calendar -->
+                    <input type="date" id="userDate" class="w-full p-4 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:border-brandOrange outline-none dark:bg-gray-700">
+                </div>
+            </div>
+
+            <button onclick="navigate(1)" class="bg-brandBlue text-white text-xl px-8 py-4 rounded-full font-bold shadow-lg hover:bg-blue-600 transition transform hover:scale-105">
+                Start the Awesome Activities! 🚀
+            </button>
+        </section>
+
+        <!-- ACTIVITY 1: Look, Repeat, Grade -->
+        <section id="section-1" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandPink">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandPink text-white rounded-full w-10 h-10 flex items-center justify-center">1</span> Fantastic Look & Repeat</h2>
+            <p class="mb-6 font-medium">Look at the images, repeat the vocabulary words out loud, and give yourself an honest grade (1 to 10).</p>
+            
+            <div class="flex justify-center mb-8">
+                <img src="image1.jpg" onerror="fallbackImage(this, 'image1.jpg')" alt="Sport Image 1" class="rounded-xl shadow-md max-h-80 w-auto object-contain">
+            </div>
+
+            <div class="max-w-md mx-auto text-center mb-8 bg-pink-50 dark:bg-gray-700 p-6 rounded-xl">
+                <label class="block font-bold mb-3 text-lg">My Incredible Grade (1-10):</label>
+                <input type="number" id="act1Grade" min="1" max="10" class="w-24 p-3 text-center border-2 border-brandPink rounded-xl text-xl font-bold dark:bg-gray-800 outline-none">
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(0)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity1()" id="btnCheck1" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(2)" class="px-6 py-3 bg-brandPink text-white rounded-xl font-bold shadow-md hover:bg-pink-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 2: Carousel Spelling -->
+        <section id="section-2" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandOrange">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandOrange text-white rounded-full w-10 h-10 flex items-center justify-center">2</span> Spectacular Spelling</h2>
+            <p class="mb-4 font-medium">Type the correct sport for each image. Check each word!</p>
+
+            <div class="max-w-lg mx-auto bg-orange-50 dark:bg-gray-700 rounded-2xl p-6 shadow-inner text-center relative">
+                <div class="absolute top-4 right-4 bg-brandOrange text-white font-bold px-3 py-1 rounded-full text-sm" id="act2Counter">1 / 12</div>
+                
+                <img id="act2Img" src="image2.jpg" onerror="fallbackImage(this, 'image2.jpg')" class="rounded-xl shadow-md w-full h-48 md:h-64 object-contain mb-6 mx-auto" alt="Current Sport">
+                
+                <input type="text" id="act2Input" class="w-full p-4 border-2 border-brandOrange rounded-xl text-center text-xl font-bold focus:outline-none focus:ring-4 focus:ring-orange-200 dark:bg-gray-800 dark:border-gray-600 mb-4" placeholder="Type sport here...">
+                
+                <div id="act2Feedback" class="h-8 font-bold text-lg mb-4"></div>
+
+                <div class="flex justify-between gap-2">
+                    <button onclick="act2Prev()" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 rounded-lg font-bold hover:bg-gray-400 transition">⬅️ Prev</button>
+                    <button onclick="act2CheckWord()" id="act2CheckBtn" class="px-6 py-2 bg-brandGreen text-white rounded-lg font-bold shadow hover:bg-green-600 transition">Check Word ✔️</button>
+                    <button onclick="act2Next()" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 rounded-lg font-bold hover:bg-gray-400 transition">Next ➡️</button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(1)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="navigate(3)" class="px-6 py-3 bg-brandOrange text-white rounded-xl font-bold shadow-md hover:bg-orange-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 3: Memorama -->
+        <section id="section-3" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandBlue">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandBlue text-white rounded-full w-10 h-10 flex items-center justify-center">3</span> Marvelous Memorama</h2>
+            <p class="mb-6 font-medium">Find the matching pairs of sports words!</p>
+
+            <div id="memoramaGrid" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
+                <!-- Cards generated via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(2)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity3()" id="btnCheck3" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(4)" class="px-6 py-3 bg-brandBlue text-white rounded-xl font-bold shadow-md hover:bg-blue-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 4: Reading Comprehension -->
+        <section id="section-4" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandPink">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandPink text-white rounded-full w-10 h-10 flex items-center justify-center">4</span> Fabulous Reading</h2>
+            
+            <div class="bg-pink-50 dark:bg-gray-700 p-6 rounded-2xl mb-8 shadow-inner border border-pink-100 dark:border-gray-600">
+                <h3 class="text-xl font-bold mb-3 text-brandPink">Jose Pablo's Sports</h3>
+                <p class="text-lg leading-relaxed">
+                    Hello! My name is Jose Pablo. I am a boy. I am 10 years old. I like sports. Sports are very fun and good for my health. I play soccer in the park with my friends. Soccer is my favorite sport! I run fast and kick the ball. On weekends, I play basketball with my dad. I bounce the ball and jump high. I do not like tennis. It is difficult for me. I like swimming in the pool. The water is cold and nice. I swim like a fish! Sometimes, I watch car racing on TV. The cars are very fast. My brother likes baseball. He hits the ball with a bat. We are a very active family. Sports make us happy and strong!
+                </p>
+            </div>
+
+            <div id="act4Questions" class="grid md:grid-cols-2 gap-6 mb-8">
+                <!-- Generated via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(3)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity4()" id="btnCheck4" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(5)" class="px-6 py-3 bg-brandPink text-white rounded-xl font-bold shadow-md hover:bg-pink-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 5: Conversation -->
+        <section id="section-5" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandGreen">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandGreen text-white rounded-full w-10 h-10 flex items-center justify-center">5</span> Outstanding Conversation</h2>
+            <p class="mb-6 font-medium">Mariano and Matias are talking about William's (Bill's) favorite sports. Complete Bill's part of the conversation using the dropdowns!</p>
+            
+            <div class="mb-6 flex justify-center">
+                <img src="image1.jpg" onerror="fallbackImage(this, 'image1.jpg')" class="rounded-xl shadow-md w-full max-w-sm aspect-video object-cover" alt="Phone Call">
+            </div>
+
+            <div class="max-w-2xl mx-auto bg-gray-50 dark:bg-gray-700 p-4 md:p-8 rounded-2xl shadow-inner space-y-4" id="act5Chat">
+                <!-- Generated via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(4)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity5()" id="btnCheck5" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(6)" class="px-6 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-700 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 6: Scrambled Letters -->
+        <section id="section-6" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandOrange">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandOrange text-white rounded-full w-10 h-10 flex items-center justify-center">6</span> Terrific Scrambled Letters</h2>
+            <p class="mb-4 font-medium">Click the letters in the correct order to form the sports words!</p>
+
+            <div id="act6Container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Words populate here via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(5)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity6()" id="btnCheck6" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(7)" class="px-6 py-3 bg-brandOrange text-white rounded-xl font-bold shadow-md hover:bg-orange-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 7: Scrambled Image -->
+        <section id="section-7" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandPink">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandPink text-white rounded-full w-10 h-10 flex items-center justify-center">7</span> Incredible Image Puzzle</h2>
+            <p class="mb-4 font-medium">Tap one piece, then tap another to swap them and complete the image! Timer starts on your first move.</p>
+
+            <div class="flex justify-center items-center gap-4 mb-4">
+                <div class="bg-gray-800 text-white px-4 py-2 rounded-xl font-mono text-xl shadow-inner border border-gray-600">
+                    ⏱️ <span id="puzzleTimer">00:00</span>
+                </div>
+                <button onclick="resetPuzzle()" class="px-4 py-2 bg-brandPink text-white rounded-xl font-bold shadow hover:bg-pink-600 transition">Do Again 🔄</button>
+            </div>
+
+            <div id="puzzleGrid" class="puzzle-grid mb-6 shadow-2xl rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-700">
+                <!-- 16 pieces generated via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(6)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity7()" id="btnCheck7" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(8)" class="px-6 py-3 bg-brandPink text-white rounded-xl font-bold shadow-md hover:bg-pink-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 8: Scrambled Sentences -->
+        <section id="section-8" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandBlue">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandBlue text-white rounded-full w-10 h-10 flex items-center justify-center">8</span> Superb Sentences</h2>
+            <p class="mb-6 font-medium">Order the words to form the correct sports sentences. Click words to move them. Use the speaker button to listen!</p>
+
+            <div id="act8Sentences" class="space-y-8">
+                <!-- Sentences generated via JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(7)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity8()" id="btnCheck8" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="navigate(9)" class="px-6 py-3 bg-brandBlue text-white rounded-xl font-bold shadow-md hover:bg-blue-600 transition">Next</button>
+            </div>
+        </section>
+
+        <!-- ACTIVITY 9: Word Search -->
+        <section id="section-9" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandOrange">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><span class="bg-brandOrange text-white rounded-full w-10 h-10 flex items-center justify-center">9</span> Wondrous Word Search</h2>
+            <p class="mb-4 font-medium">Find the 9 sports! Click on EACH letter of the word to highlight it. Words can go in any direction!</p>
+
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="w-full md:w-2/3">
+                    <div id="wordSearchGrid" class="ws-grid grid-cols-12 max-w-lg mx-auto shadow-lg">
+                        <!-- Grid generated via JS -->
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 bg-orange-50 dark:bg-gray-700 p-6 rounded-2xl shadow-inner">
+                    <h3 class="font-bold text-xl mb-4 text-brandOrange">Find these words:</h3>
+                    <ul id="wsWordList" class="space-y-2 text-lg font-medium">
+                        <!-- List generated via JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between items-center gap-4 mt-8 border-t pt-6 dark:border-gray-700">
+                <button onclick="navigate(8)" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Back</button>
+                <button onclick="checkActivity9()" id="btnCheck9" class="px-8 py-3 bg-brandGreen text-white rounded-xl font-bold shadow-md hover:bg-green-600 transition">Brilliant Check Answers</button>
+                <button onclick="goToResults()" class="px-8 py-3 bg-gradient-to-r from-brandPink to-brandOrange text-white rounded-xl font-bold shadow-lg hover:scale-105 transform transition">Spectacular Submit & Results 🌟</button>
+            </div>
+        </section>
+
+        <!-- RESULTS SECTION -->
+        <section id="section-10" class="activity-section bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-6 md:p-10 border-t-8 border-brandGreen">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-4 text-center text-transparent bg-clip-text bg-gradient-to-r from-brandPink to-brandOrange" id="resultsTitle">Spectacular Results!</h2>
+            <p class="text-center text-xl mb-8 font-bold" id="resultsNameDate"></p>
+
+            <div class="flex flex-col lg:flex-row gap-10 mb-10">
+                <!-- Score & Recommendations -->
+                <div class="w-full lg:w-1/2 space-y-6">
+                    <div class="bg-gradient-to-r from-brandBlue to-brandGreen p-6 rounded-2xl text-white shadow-lg text-center">
+                        <h3 class="text-2xl font-bold mb-2">Overall Awesome Score</h3>
+                        <div class="text-6xl font-extrabold drop-shadow-md" id="totalScoreDisplay">0%</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-inner border border-gray-200 dark:border-gray-600">
+                        <h3 class="text-xl font-bold mb-4 text-brandPink">8 Brilliant Recommendations:</h3>
+                        <ul id="recommendationsList" class="list-disc pl-5 space-y-2 text-gray-700 dark:text-gray-200 font-medium">
+                            <!-- JS Generated -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Graph -->
+                <div class="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col justify-center">
+                    <h3 class="text-center font-bold mb-4">Activity Performance Graph</h3>
+                    <canvas id="resultsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="navigate(9)" class="px-8 py-3 bg-gray-200 dark:bg-gray-700 rounded-xl font-bold hover:bg-gray-300 transition shadow-md">Go Back & Review 🔍</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // GLOBAL STATE & DATA
+        let currentSection = 0;
+        let isDarkMode = false;
+        
+        const state = {
+            completed: Array(10).fill(false), // Index 1-9 for activities
+            scores: Array(10).fill({score: 0, max: 0})
+        };
+
+        const WORDS = ["soccer", "football", "basketball", "baseball", "tennis", "golf", "boxing", "cycling", "track and field", "swimming", "car racing", "tae kwon do"];
+        
+        // UTILS
+        function navigate(target) {
+            document.querySelectorAll('.activity-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`section-${target}`).classList.add('active');
+            currentSection = target;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateProgress();
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            if(isDarkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function updateProgress() {
+            let completedCount = state.completed.filter((c, i) => i > 0 && c).length;
+            let percent = (completedCount / 9) * 100;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        function fallbackImage(img, text) {
+            img.onerror = null; 
+            const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%' height='100%' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24' font-weight='bold' fill='%2364748b'>[ ${text} ]</text></svg>`;
+            img.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        }
+
+        function lockButton(id) {
+            const btn = document.getElementById(id);
+            btn.disabled = true;
+            btn.classList.replace('bg-brandGreen', 'bg-gray-400');
+            btn.classList.replace('hover:bg-green-600', 'hover:bg-gray-400');
+            btn.innerText = "Awesome! Checked ✔️";
+        }
+
+        function setScore(actIndex, score, max) {
+            state.scores[actIndex] = {score, max};
+            state.completed[actIndex] = true;
+            updateProgress();
+        }
+
+        // ================= ACTIVITY 1 =================
+        function checkActivity1() {
+            if(state.completed[1]) return;
+            let val = document.getElementById('act1Grade').value;
+            let score = val ? 1 : 0;
+            setScore(1, score, 1);
+            document.getElementById('act1Grade').disabled = true;
+            lockButton('btnCheck1');
+        }
+
+        // ================= ACTIVITY 2 =================
+        let act2Index = 0;
+        let act2UserAnswers = Array(12).fill("");
+        
+        function updateAct2UI() {
+            document.getElementById('act2Counter').innerText = `${act2Index + 1} / 12`;
+            document.getElementById('act2Img').src = `image${act2Index + 2}.jpg`;
+            
+            let input = document.getElementById('act2Input');
+            input.value = act2UserAnswers[act2Index];
+            
+            let feedback = document.getElementById('act2Feedback');
+            if (state.completed[2]) {
+                input.disabled = true;
+                let correct = WORDS[act2Index];
+                if (input.value.trim().toLowerCase() === correct) {
+                    feedback.innerHTML = `<span class="text-green-500">Magnificent! Correct!</span>`;
+                    input.classList.add('border-green-500');
+                } else {
+                    feedback.innerHTML = `<span class="text-red-500">Oops! It is: ${correct}</span>`;
+                    input.classList.add('border-red-500');
+                }
+            } else {
+                input.disabled = false;
+                input.classList.remove('border-green-500', 'border-red-500');
+                feedback.innerHTML = '';
+            }
+        }
+
+        function act2CheckWord() {
+            if(state.completed[2]) return;
+            let val = document.getElementById('act2Input').value.trim().toLowerCase();
+            act2UserAnswers[act2Index] = val;
+            let correct = WORDS[act2Index];
+            let feedback = document.getElementById('act2Feedback');
+            if(val === correct) {
+                feedback.innerHTML = `<span class="text-green-500">Spectacular!</span>`;
+            } else {
+                feedback.innerHTML = `<span class="text-red-500">Keep trying! Check spelling.</span>`;
+            }
+        }
+
+        function act2Next() {
+            act2UserAnswers[act2Index] = document.getElementById('act2Input').value;
+            if(act2Index < 11) act2Index++;
+            updateAct2UI();
+        }
+        function act2Prev() {
+            act2UserAnswers[act2Index] = document.getElementById('act2Input').value;
+            if(act2Index > 0) act2Index--;
+            updateAct2UI();
+        }
+
+        function checkActivity2() {
+            if(state.completed[2]) return;
+            act2UserAnswers[act2Index] = document.getElementById('act2Input').value; // save current
+            let score = 0;
+            act2UserAnswers.forEach((ans, i) => { if(ans.trim().toLowerCase() === WORDS[i]) score++; });
+            setScore(2, score, 12);
+            lockButton('btnCheck2');
+            updateAct2UI();
+        }
+
+        // ================= ACTIVITY 3 =================
+        let act3Cards = [];
+        let act3Flipped = [];
+        let act3Matched = 0;
+        let act3Attempts = 0; // Track attempts to calculate score later
+
+        function initMemorama() {
+            let wordsPairs = [...WORDS, ...WORDS];
+            wordsPairs.sort(() => Math.random() - 0.5); // Shuffle
+            const grid = document.getElementById('memoramaGrid');
+            grid.innerHTML = '';
+            
+            wordsPairs.forEach((word, index) => {
+                let card = document.createElement('div');
+                card.className = 'memorama-card h-24 md:h-32';
+                card.innerHTML = `
+                    <div class="memorama-inner rounded-xl shadow-md">
+                        <div class="memorama-front">?</div>
+                        <div class="memorama-back flex items-center justify-center text-sm md:text-base leading-tight">
+                            ${word}
+                        </div>
+                    </div>
+                `;
+                card.dataset.word = word;
+                card.dataset.index = index;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+                act3Cards.push({el: card, matched: false});
+            });
+        }
+
+        function flipCard(card) {
+            if (state.completed[3] || card.classList.contains('flipped') || act3Flipped.length >= 2) return;
+            card.classList.add('flipped');
+            act3Flipped.push(card);
+
+            if (act3Flipped.length === 2) {
+                act3Attempts++;
+                setTimeout(checkMemoramaMatch, 800);
+            }
+        }
+
+        function checkMemoramaMatch() {
+            let [c1, c2] = act3Flipped;
+            if (c1.dataset.word === c2.dataset.word) {
+                act3Matched += 2;
+                if(act3Matched === 24) {
+                    // Won
+                }
+            } else {
+                c1.classList.remove('flipped');
+                c2.classList.remove('flipped');
+            }
+            act3Flipped = [];
+        }
+
+        function checkActivity3() {
+            if(state.completed[3]) return;
+            // Reveal remaining
+            document.querySelectorAll('.memorama-card').forEach(c => c.classList.add('flipped'));
+            // Score based on completion ratio, let's just give max if they found pairs, else partial
+            let score = act3Matched / 2; 
+            setScore(3, score, 12);
+            lockButton('btnCheck3');
+        }
+
+        // ================= ACTIVITY 4 =================
+        const ACT4_QUESTIONS = [
+            {q: "What is the boy's name?", a: "Jose Pablo", opts: ["Jose Pablo", "Juan", "Luis", "Carlos"]},
+            {q: "How old is he?", a: "10", opts: ["10", "8", "9", "11"]},
+            {q: "What is his favorite sport?", a: "Soccer", opts: ["Soccer", "Basketball", "Tennis", "Golf"]},
+            {q: "Where does he play soccer?", a: "In the park", opts: ["In the park", "At school", "In the house", "On the street"]},
+            {q: "Who does he play basketball with?", a: "His dad", opts: ["His dad", "His brother", "His mom", "His friends"]},
+            {q: "What sport does he NOT like?", a: "Tennis", opts: ["Tennis", "Swimming", "Soccer", "Baseball"]},
+            {q: "What does he watch on TV?", a: "Car racing", opts: ["Car racing", "Boxing", "Golf", "Cycling"]},
+            {q: "What does his brother like?", a: "Baseball", opts: ["Baseball", "Soccer", "Swimming", "Track and field"]}
+        ];
+
+        function initAct4() {
+            const container = document.getElementById('act4Questions');
+            ACT4_QUESTIONS.forEach((item, i) => {
+                let shuffled = [...item.opts].sort(() => Math.random() - 0.5);
+                let div = document.createElement('div');
+                div.className = "bg-white dark:bg-gray-800 p-4 rounded-xl shadow border dark:border-gray-600";
+                
+                let html = `<p class="font-bold mb-2">${i+1}. ${item.q}</p><div class="space-y-1">`;
+                shuffled.forEach((opt, j) => {
+                    html += `<label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                        <input type="radio" name="q${i}" value="${opt}" class="w-4 h-4 text-brandPink focus:ring-brandPink"> 
+                        <span>${opt}</span>
+                    </label>`;
+                });
+                html += `</div><div id="act4Feed${i}" class="text-sm font-bold mt-2 h-4"></div>`;
+                div.innerHTML = html;
+                container.appendChild(div);
+            });
+        }
+
+        function checkActivity4() {
+            if(state.completed[4]) return;
+            let score = 0;
+            ACT4_QUESTIONS.forEach((item, i) => {
+                let selected = document.querySelector(`input[name="q${i}"]:checked`);
+                let feed = document.getElementById(`act4Feed${i}`);
+                if(selected && selected.value === item.a) {
+                    score++;
+                    feed.innerHTML = `<span class="text-green-500">Brilliant!</span>`;
+                } else {
+                    let ansTxt = selected ? "Incorrect." : "Missed.";
+                    feed.innerHTML = `<span class="text-red-500">${ansTxt} It is: ${item.a}</span>`;
+                }
+                document.querySelectorAll(`input[name="q${i}"]`).forEach(r => r.disabled = true);
+            });
+            setScore(4, score, 8);
+            lockButton('btnCheck4');
+        }
+
+        // ================= ACTIVITY 5 =================
+        const ACT5_MARIANO = [
+            "Hello, Bill! How are you today?", "Do you like sports?", "What is your favorite sport?",
+            "Do you play basketball every day?", "Do you like swimming?", "Let's play soccer tomorrow.", "Goodbye, Bill!"
+        ];
+        const ACT5_BILL = [
+            "Hi Mariano! I am fine, thank you.", "Yes, I do! I love sports.", "My favorite sport is basketball.",
+            "No, I play on Tuesdays and Thursdays.", "Yes, swimming is very fun.", "Great idea! See you tomorrow.", "Bye, Mariano!"
+        ];
+
+        function initAct5() {
+            const container = document.getElementById('act5Chat');
+            let shuffledBill = [...ACT5_BILL].sort(() => Math.random() - 0.5);
+            
+            for(let i=0; i<7; i++) {
+                // Mariano Line
+                container.innerHTML += `
+                    <div class="flex flex-col items-start w-full">
+                        <span class="text-xs font-bold text-gray-500 ml-2">Mariano</span>
+                        <div class="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-2xl rounded-tl-none max-w-[80%] shadow">
+                            ${ACT5_MARIANO[i]}
+                        </div>
+                    </div>`;
+                
+                // Bill Line Dropdown
+                let selectOptions = `<option value="">-- Choose Bill's Response --</option>`;
+                shuffledBill.forEach(opt => selectOptions += `<option value="${opt}">${opt}</option>`);
+                
+                container.innerHTML += `
+                    <div class="flex flex-col items-end w-full mt-2">
+                        <span class="text-xs font-bold text-gray-500 mr-2">Bill</span>
+                        <select id="act5Select${i}" class="bg-green-100 dark:bg-green-900 px-4 py-2 rounded-2xl rounded-tr-none max-w-[90%] shadow border-2 border-green-300 dark:border-green-700 outline-none text-sm md:text-base">
+                            ${selectOptions}
+                        </select>
+                        <div id="act5Feed${i}" class="text-xs font-bold h-4 mt-1"></div>
+                    </div>`;
+            }
+        }
+
+        function checkActivity5() {
+            if(state.completed[5]) return;
+            let score = 0;
+            for(let i=0; i<7; i++) {
+                let sel = document.getElementById(`act5Select${i}`);
+                let feed = document.getElementById(`act5Feed${i}`);
+                if(sel.value === ACT5_BILL[i]) {
+                    score++;
+                    feed.innerHTML = `<span class="text-green-500">Fabulous!</span>`;
+                    sel.classList.add('border-green-500');
+                } else {
+                    feed.innerHTML = `<span class="text-red-500">Correct: ${ACT5_BILL[i]}</span>`;
+                    sel.classList.add('border-red-500');
+                }
+                sel.disabled = true;
+            }
+            setScore(5, score, 7);
+            lockButton('btnCheck5');
+        }
+
+        // ================= ACTIVITY 6 =================
+        let act6UserWordsArr = Array(12).fill("");
+        let act6ScrambledLetters = [];
+
+        function initAct6() {
+            act6UserWordsArr = Array(12).fill("");
+            act6ScrambledLetters = WORDS.map(w => w.replace(/ /g, "").split('').sort(() => Math.random() - 0.5));
+            
+            const container = document.getElementById('act6Container');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            WORDS.forEach((_, i) => {
+                container.innerHTML += `
+                    <div class="bg-orange-50 dark:bg-gray-700 rounded-2xl p-4 shadow-inner text-center flex flex-col items-center">
+                        <div class="font-bold text-brandOrange mb-2">Word ${i+1}</div>
+                        <div id="act6Ans${i}" class="flex flex-wrap justify-center gap-1 mb-4 min-h-[40px] w-full p-2 border-b-2 border-brandOrange"></div>
+                        <div id="act6Scram${i}" class="flex flex-wrap justify-center gap-2 min-h-[40px] w-full"></div>
+                        <div id="act6Feed${i}" class="h-6 font-bold text-sm mt-2"></div>
+                    </div>
+                `;
+            });
+            
+            for(let i=0; i<12; i++) {
+                updateAct6WordUI(i);
+            }
+        }
+
+        function updateAct6WordUI(i) {
+            let correct = WORDS[i].replace(/ /g, "");
+            let currentBuilt = act6UserWordsArr[i];
+            
+            let ansBox = document.getElementById(`act6Ans${i}`);
+            let scramBox = document.getElementById(`act6Scram${i}`);
+            let feed = document.getElementById(`act6Feed${i}`);
+            
+            ansBox.innerHTML = '';
+            scramBox.innerHTML = '';
+            
+            if (state.completed[6]) {
+                feed.innerHTML = currentBuilt.toLowerCase() === correct.toLowerCase() ? 
+                    `<span class="text-green-500">Spectacular!</span>` : 
+                    `<span class="text-red-500">It was: ${correct}</span>`;
+                
+                currentBuilt.split('').forEach(char => {
+                    ansBox.innerHTML += `<div class="w-8 h-8 bg-brandBlue text-white font-bold rounded flex items-center justify-center text-lg shadow opacity-50">${char}</div>`;
+                });
+                return;
+            }
+
+            let allChars = [...act6ScrambledLetters[i]]; 
+            let builtChars = currentBuilt.split('');
+            
+            // Remove used chars from available
+            builtChars.forEach(c => {
+                let idx = allChars.indexOf(c);
+                if(idx > -1) allChars.splice(idx, 1);
+            });
+            
+            // Render built chars
+            builtChars.forEach((char) => {
+                ansBox.innerHTML += `<div class="w-8 h-8 bg-brandBlue text-white font-bold rounded flex items-center justify-center text-lg shadow cursor-pointer hover:bg-blue-600 transition" onclick="act6UndoChar(${i})">${char}</div>`;
+            });
+            
+            // Render remaining scrambled
+            allChars.forEach((char) => {
+                scramBox.innerHTML += `<div class="w-8 h-8 bg-gray-200 dark:bg-gray-600 font-bold rounded flex items-center justify-center text-lg shadow cursor-pointer hover:bg-gray-300 dark:hover:bg-gray-500 transition" onclick="act6AddChar(${i}, '${char}')">${char}</div>`;
+            });
+        }
+
+        function act6AddChar(i, char) {
+            if(state.completed[6]) return;
+            act6UserWordsArr[i] += char;
+            updateAct6WordUI(i);
+        }
+
+        function act6UndoChar(i) {
+            if(state.completed[6]) return;
+            act6UserWordsArr[i] = act6UserWordsArr[i].slice(0, -1);
+            updateAct6WordUI(i);
+        }
+
+        function checkActivity6() {
+            if(state.completed[6]) return;
+            let score = 0;
+            WORDS.forEach((word, i) => {
+                if(act6UserWordsArr[i].toLowerCase() === word.replace(/ /g, "").toLowerCase()) score++;
+            });
+            setScore(6, score, 12);
+            lockButton('btnCheck6');
+            for(let i=0; i<12; i++) {
+                updateAct6WordUI(i);
+            }
+        }
+
+        // ================= ACTIVITY 7 =================
+        let puzzlePieces = [];
+        let puzzleTimerInt = null;
+        let puzzleSecs = 0;
+        let puzzleStarted = false;
+        let selectedPuzzleIdx = null;
+
+        function initPuzzle() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = '';
+            puzzlePieces = Array.from({length: 16}, (_, i) => i);
+            puzzlePieces.sort(() => Math.random() - 0.5);
+            
+            puzzlePieces.forEach((val, i) => {
+                let div = document.createElement('div');
+                div.className = "puzzle-piece bg-white dark:bg-gray-800 flex items-center justify-center font-bold text-transparent";
+                div.style.backgroundImage = "url('image2.jpg')";
+                let row = Math.floor(val / 4);
+                let col = val % 4;
+                div.style.backgroundPosition = `${col * 33.333}% ${row * 33.333}%`;
+                div.dataset.index = i;
+                div.onclick = () => handlePuzzleClick(i);
+                
+                // Add tiny numbers for fallback if image missing
+                div.innerHTML = `<span class="text-xs text-gray-400 opacity-50 select-none">${val+1}</span>`;
+                grid.appendChild(div);
+            });
+            
+            if(!puzzleStarted) {
+                clearInterval(puzzleTimerInt);
+                puzzleSecs = 0;
+                document.getElementById('puzzleTimer').innerText = "00:00";
+            }
+        }
+
+        function handlePuzzleClick(idx) {
+            if(state.completed[7]) return;
+            if(!puzzleStarted) {
+                puzzleStarted = true;
+                puzzleTimerInt = setInterval(() => {
+                    puzzleSecs++;
+                    let m = String(Math.floor(puzzleSecs / 60)).padStart(2, '0');
+                    let s = String(puzzleSecs % 60).padStart(2, '0');
+                    document.getElementById('puzzleTimer').innerText = `${m}:${s}`;
+                }, 1000);
+            }
+
+            const grid = document.getElementById('puzzleGrid');
+            if(selectedPuzzleIdx === null) {
+                selectedPuzzleIdx = idx;
+                grid.children[idx].classList.add('selected');
+            } else {
+                // Swap
+                let temp = puzzlePieces[selectedPuzzleIdx];
+                puzzlePieces[selectedPuzzleIdx] = puzzlePieces[idx];
+                puzzlePieces[idx] = temp;
+                
+                grid.children[selectedPuzzleIdx].classList.remove('selected');
+                selectedPuzzleIdx = null;
+                
+                // Re-render styles
+                puzzlePieces.forEach((val, i) => {
+                    let div = grid.children[i];
+                    let row = Math.floor(val / 4);
+                    let col = val % 4;
+                    div.style.backgroundPosition = `${col * 33.333}% ${row * 33.333}%`;
+                    div.innerHTML = `<span class="text-xs text-gray-400 opacity-50 select-none">${val+1}</span>`;
+                });
+            }
+        }
+
+        function resetPuzzle() {
+            if(state.completed[7]) return;
+            puzzleStarted = false;
+            initPuzzle();
+        }
+
+        function checkActivity7() {
+            if(state.completed[7]) return;
+            clearInterval(puzzleTimerInt);
+            let score = 0;
+            let isCorrect = puzzlePieces.every((val, i) => val === i);
+            if(isCorrect) score = 16; 
+            else {
+                // Count correct positions
+                puzzlePieces.forEach((val, i) => { if(val === i) score++; });
+            }
+            setScore(7, score, 16);
+            lockButton('btnCheck7');
+            selectedPuzzleIdx = null;
+            document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('selected', 'cursor-pointer'));
+        }
+
+        // ================= ACTIVITY 8 =================
+        const ACT8_SENTS = [
+            "I play soccer with my friends.",
+            "Basketball is very fun.",
+            "She likes to swim in the pool.",
+            "We run fast on the track.",
+            "He hits the baseball with a bat."
+        ];
+        let act8UserArr = [];
+
+        function initAct8() {
+            const container = document.getElementById('act8Sentences');
+            ACT8_SENTS.forEach((sent, i) => {
+                let words = sent.replace('.', '').split(' ');
+                let shuffled = [...words].sort(() => Math.random() - 0.5);
+                act8UserArr[i] = [];
+                
+                container.innerHTML += `
+                    <div class="bg-blue-50 dark:bg-gray-700 p-4 rounded-xl border border-blue-200 dark:border-gray-600">
+                        <div class="flex items-center gap-3 mb-3">
+                            <button onclick="speakText('${sent.replace(/'/g, "\\'")}')" class="p-2 bg-brandBlue text-white rounded-full hover:bg-blue-600" title="Listen">🔊</button>
+                            <div class="font-bold text-lg text-brandBlue dark:text-blue-300">Sentence ${i+1}</div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 mb-3 min-h-[40px] p-2 border-b-2 border-dashed border-gray-400" id="act8Ans${i}"></div>
+                        <div class="flex flex-wrap gap-2 min-h-[40px]" id="act8Scram${i}">
+                            ${shuffled.map(w => `<button onclick="act8MoveWord(${i}, '${w.replace(/'/g,"\\'")}', this)" class="px-3 py-1 bg-white dark:bg-gray-800 border-2 border-brandBlue rounded-lg shadow font-medium hover:bg-blue-100 dark:hover:bg-gray-600 transition">${w}</button>`).join('')}
+                        </div>
+                        <div id="act8Feed${i}" class="mt-2 text-sm font-bold h-4"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function speakText(text) {
+            let msg = new SpeechSynthesisUtterance(text);
+            msg.rate = 0.8; // Slower for Pre-A1
+            window.speechSynthesis.speak(msg);
+        }
+
+        function act8MoveWord(sentIdx, word, btnElement) {
+            if(state.completed[8]) return;
+            // Move from scramble to answer
+            let ansBox = document.getElementById(`act8Ans${sentIdx}`);
+            let scramBox = document.getElementById(`act8Scram${sentIdx}`);
+            
+            if(btnElement.parentElement.id === `act8Scram${sentIdx}`) {
+                ansBox.appendChild(btnElement);
+                act8UserArr[sentIdx].push(word);
+            } else {
+                scramBox.appendChild(btnElement);
+                let idx = act8UserArr[sentIdx].indexOf(word);
+                if(idx > -1) act8UserArr[sentIdx].splice(idx, 1);
+            }
+        }
+
+        function checkActivity8() {
+            if(state.completed[8]) return;
+            let score = 0;
+            ACT8_SENTS.forEach((sent, i) => {
+                let correctStr = sent.replace('.', '').toLowerCase();
+                let userStr = act8UserArr[i].join(' ').toLowerCase();
+                let feed = document.getElementById(`act8Feed${i}`);
+                if(correctStr === userStr) {
+                    score++;
+                    feed.innerHTML = `<span class="text-green-500">Magnificent!</span>`;
+                } else {
+                    feed.innerHTML = `<span class="text-red-500">Correct: ${sent}</span>`;
+                }
+            });
+            setScore(8, score, 5);
+            lockButton('btnCheck8');
+            // Disable buttons
+            for(let i=0; i<5; i++) {
+                document.getElementById(`act8Scram${i}`).querySelectorAll('button').forEach(b => b.disabled = true);
+                document.getElementById(`act8Ans${i}`).querySelectorAll('button').forEach(b => b.disabled = true);
+            }
+        }
+
+        // ================= ACTIVITY 9 =================
+        const WS_WORDS = ["soccer", "football", "basketball", "baseball", "tennis", "golf", "boxing", "cycling", "swimming"];
+        const WS_SIZE = 12;
+        let wsGridData = [];
+        let wsWordsPlaced = [];
+        let wsCurrentSelection = [];
+        let wsFoundCount = 0;
+
+        function initWordSearch() {
+            wsGridData = Array(WS_SIZE).fill(null).map(() => Array(WS_SIZE).fill(''));
+            wsWordsPlaced = [];
+            wsCurrentSelection = [];
+            
+            const dirs = [
+                {dr: 0, dc: 1}, {dr: 0, dc: -1}, {dr: 1, dc: 0}, {dr: -1, dc: 0}, 
+                {dr: 1, dc: 1}, {dr: -1, dc: -1}, {dr: 1, dc: -1}, {dr: -1, dc: 1}
+            ];
+
+            WS_WORDS.forEach((word, wordIndex) => {
+                let uWord = word.replace(/ /g, "").toUpperCase();
+                let len = uWord.length;
+                let bestPlacements = [];
+                let maxScore = -1;
+
+                for(let r = 0; r < WS_SIZE; r++) {
+                    for(let c = 0; c < WS_SIZE; c++) {
+                        for(let d = 0; d < dirs.length; d++) {
+                            let dir = dirs[d];
+                            let rEnd = r + dir.dr * (len - 1);
+                            let cEnd = c + dir.dc * (len - 1);
+
+                            if(rEnd < 0 || rEnd >= WS_SIZE || cEnd < 0 || cEnd >= WS_SIZE) continue;
+
+                            let canPlace = true;
+                            let score = 0;
+                            for(let i = 0; i < len; i++) {
+                                let currR = r + dir.dr * i;
+                                let currC = c + dir.dc * i;
+                                if(wsGridData[currR][currC] !== '' && wsGridData[currR][currC] !== uWord[i]) {
+                                    canPlace = false; break;
+                                }
+                                if(wsGridData[currR][currC] === uWord[i]) score++;
+                            }
+
+                            if(canPlace) {
+                                if(score > maxScore) { maxScore = score; bestPlacements = [{r, c, d}]; }
+                                else if(score === maxScore) { bestPlacements.push({r, c, d}); }
+                            }
+                        }
+                    }
+                }
+
+                if(bestPlacements.length > 0) {
+                    let choice = bestPlacements[Math.floor(Math.random() * bestPlacements.length)];
+                    let dir = dirs[choice.d];
+                    let coords = [];
+                    for(let i = 0; i < len; i++) {
+                        let currR = choice.r + dir.dr * i;
+                        let currC = choice.c + dir.dc * i;
+                        wsGridData[currR][currC] = uWord[i];
+                        coords.push({r: currR, c: currC});
+                    }
+                    wsWordsPlaced.push({ word: word, id: wordIndex, coords: coords, found: false });
+                }
+            });
+
+            const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const gridEl = document.getElementById('wordSearchGrid');
+            gridEl.innerHTML = '';
+            for(let r=0; r<WS_SIZE; r++) {
+                for(let c=0; c<WS_SIZE; c++) {
+                    if(wsGridData[r][c] === '') wsGridData[r][c] = alpha[Math.floor(Math.random() * 26)];
+                    let cell = document.createElement('div');
+                    cell.className = 'ws-cell rounded-sm shadow-sm';
+                    cell.innerText = wsGridData[r][c];
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    cell.onclick = () => handleWsClick(r, c, cell);
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            const listEl = document.getElementById('wsWordList');
+            listEl.innerHTML = '';
+            WS_WORDS.forEach((w, i) => {
+                listEl.innerHTML += `<li id="wsListItem${i}">• ${w.toUpperCase()}</li>`;
+            });
+        }
+
+        function handleWsClick(r, c, cell) {
+            if(state.completed[9]) return;
+            
+            let existingIdx = wsCurrentSelection.findIndex(sel => sel.r === r && sel.c === c);
+            if(existingIdx > -1) {
+                wsCurrentSelection.splice(existingIdx, 1);
+                cell.classList.remove('selected');
+            } else {
+                wsCurrentSelection.push({r, c, cell});
+                cell.classList.add('selected');
+            }
+
+            let matchedWord = null;
+            for(let w of wsWordsPlaced) {
+                if(w.found) continue;
+                if(w.coords.length !== wsCurrentSelection.length) continue;
+                let allMatch = w.coords.every(coord => 
+                    wsCurrentSelection.some(sel => sel.r === coord.r && sel.c === coord.c)
+                );
+                if(allMatch) { matchedWord = w; break; }
+            }
+
+            if(matchedWord) {
+                matchedWord.found = true;
+                wsFoundCount++;
+                document.getElementById(`wsListItem${matchedWord.id}`).classList.add('crossed-out', 'text-green-500');
+                let colorClass = `highlight-${(matchedWord.id % 5) + 1}`;
+                matchedWord.coords.forEach(coord => {
+                    let node = document.querySelector(`.ws-cell[data-r="${coord.r}"][data-c="${coord.c}"]`);
+                    if(node) node.classList.add(colorClass);
+                });
+                wsCurrentSelection.forEach(sel => sel.cell.classList.remove('selected'));
+                wsCurrentSelection = [];
+            }
+        }
+
+        function checkActivity9() {
+            if(state.completed[9]) return;
+            setScore(9, wsFoundCount, 9);
+            lockButton('btnCheck9');
+        }
+
+        // ================= RESULTS =================
+        function goToResults() {
+            // Auto-check any unfinished sections with 0 score (but don't lock them formally so they could theoretically go back? Prompt says "Do not allow user to change answers once user checks". But allows Submit anytime.)
+            
+            if(!state.completed[2]) {
+                act2UserAnswers[act2Index] = document.getElementById('act2Input').value; // save current
+                let score = 0;
+                act2UserAnswers.forEach((ans, i) => { if(ans.trim().toLowerCase() === WORDS[i]) score++; });
+                setScore(2, score, 12);
+            }
+
+            let userName = document.getElementById('userName').value || "Super Star";
+            let userDate = document.getElementById('userDate').value || new Date().toLocaleDateString();
+            document.getElementById('resultsNameDate').innerText = `${userName} | ${userDate}`;
+
+            let totalScore = 0;
+            let totalMax = 0;
+            let actScores = [];
+            
+            for(let i=1; i<=9; i++) {
+                totalScore += state.scores[i].score;
+                // Use a default max if they skipped
+                let max = state.scores[i].max > 0 ? state.scores[i].max : [1, 12, 12, 8, 7, 12, 16, 5, 9][i-1];
+                totalMax += max;
+                let perc = max > 0 ? (state.scores[i].score / max * 100) : 0;
+                actScores.push(perc);
+            }
+            
+            let finalPerc = Math.round((totalScore / totalMax) * 100) || 0;
+            document.getElementById('totalScoreDisplay').innerText = `${finalPerc}%`;
+
+            // Recommendations Generator
+            let recs = [];
+            if(state.scores[1].score > 0) recs.push("🌟 You graded yourself highly! Keep up that fantastic confidence in pronunciation.");
+            else recs.push("💬 Practice saying the words out loud in front of a mirror to build spectacular confidence!");
+            
+            if(actScores[1] < 80) recs.push("📝 Review spelling! Try writing the sports words 3 times each for brilliant memory.");
+            else recs.push("✨ Amazing spelling! You truly know your sports vocabulary.");
+            
+            if(actScores[2] < 80) recs.push("🧠 Play more memory games to strengthen your incredible visual recall.");
+            
+            if(actScores[3] < 80) recs.push("📚 Read short English stories every day to boost your fabulous comprehension skills.");
+            else recs.push("📖 Great reading comprehension! Keep reading fun texts about sports.");
+            
+            if(actScores[4] < 80) recs.push("🗣️ Practice conversations with a friend to improve your conversational flow.");
+            
+            if(actScores[6] < 80) recs.push("🧩 Fantastic effort on the puzzle! Try more spatial puzzles to sharpen your visual skills.");
+            
+            if(actScores[7] < 80) recs.push("📏 Remember the sentence structure: Subject + Verb + Object. You'll master it!");
+            else recs.push("🏆 Superb sentence building! Your grammar is looking strong.");
+            
+            if(actScores[8] < 80) recs.push("🔍 Spot the words! Word searches are excellent for pattern recognition. Keep trying!");
+
+            // Fill to 8 recommendations
+            const genericRecs = [
+                "🎧 Listen to English sports commentaries to learn new adjectives.",
+                "📺 Watch sports videos in English with subtitles.",
+                "✍️ Try writing a 3-sentence summary of your favorite sport.",
+                "🗣️ Teach a family member the new words you learned today!"
+            ];
+            while(recs.length < 8) recs.push(genericRecs.shift());
+
+            let listHTML = '';
+            recs.slice(0, 8).forEach(r => listHTML += `<li>${r}</li>`);
+            document.getElementById('recommendationsList').innerHTML = listHTML;
+
+            // Render Chart
+            renderChart(actScores);
+            navigate(10);
+        }
+
+        let resultsChartInstance = null;
+        function renderChart(dataArr) {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            if(resultsChartInstance) resultsChartInstance.destroy();
+            
+            Chart.defaults.color = isDarkMode ? '#e2e8f0' : '#475569';
+            Chart.defaults.font.family = 'Poppins';
+
+            resultsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Look', 'Spell', 'Memory', 'Read', 'Chat', 'Scramble', 'Puzzle', 'Sentences', 'Search'],
+                    datasets: [{
+                        label: 'Awesome Accuracy %',
+                        data: dataArr,
+                        backgroundColor: [
+                            '#f472b6', '#fb923c', '#60a5fa', '#34d399', '#a78bfa',
+                            '#f43f5e', '#facc15', '#2dd4bf', '#818cf8'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // INIT ALL
+        window.onload = () => {
+            initMemorama();
+            initAct4();
+            initAct5();
+            updateAct2UI();
+            initAct6();
+            initPuzzle();
+            initAct8();
+            initWordSearch();
+        };
+
+    </script>
+</body>
+</html>
